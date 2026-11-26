@@ -159,6 +159,8 @@ private:
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr cmd_vel_pub_;
   rclcpp::Publisher<robot_interfaces::msg::RobotIntent>::SharedPtr intent_pub_;
   rclcpp::Publisher<robot_interfaces::msg::HeadControl>::SharedPtr head_pub_;
+  // false: the active RL policy owns the head (no external head_control frames)
+  bool head_control_enable_{true};
   rclcpp::Subscription<robot_interfaces::msg::RobotState>::SharedPtr zl_state_sub_;
   rclcpp::Subscription<robot_interfaces::msg::JointStates>::SharedPtr joint_states_sub_;
   rclcpp::Subscription<yesense_interface::msg::NavAll>::SharedPtr nav_all_sub_;

@@ -124,6 +124,7 @@ void ZlIo::init()
     intent_topic, rclcpp::QoS(rclcpp::KeepLast(1)).reliable().transient_local());
   head_pub_ = brain_->create_publisher<robot_interfaces::msg::HeadControl>(
     head_topic, rclcpp::QoS(10));
+  head_control_enable_ = paramOrDefault<bool>(brain_, "zl_io.head_control_enable", true);
 
   // ------------------------------------------------ 上行接口 ----
   // 全部 BEST_EFFORT depth5：与 3588 侧 zl 发布端 / domain_bridge 白名单一致。
@@ -210,7 +211,9 @@ void ZlIo::sendHead(double pitch, double yaw)
   out.yaw = static_cast<float>(yaw * kRad2Deg * head_yaw_sign_ + head_yaw_offset_deg_);
   out.pitch = static_cast<float>(pitch * kRad2Deg * head_pitch_sign_ + head_pitch_offset_deg_);
   out.is_relative = false;
-  head_pub_->publish(out);
+  if (head_control_enable_) {
+    head_pub_->publish(out);
+  }
 }
 
 void ZlIo::requestWalk()
