@@ -260,7 +260,25 @@ void ZlIo::startVisualKick()
            kick_rl_timeout_sec_));
 }
 
+void ZlIo::requestModel(const std::string & model_name)
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  sendKickIntent("model", "switch_model", model_name.c_str());
+}
+
 // ------------------------------------------------------------ 状态查询 ----
+
+std::string ZlIo::activeModel() const
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  return active_model_;
+}
+
+double ZlIo::activeModelSinceSec() const
+{
+  std::lock_guard<std::mutex> lk(mtx_);
+  return active_model_since_sec_;
+}
 
 uint8_t ZlIo::zlState() const
 {
@@ -585,6 +603,10 @@ void ZlIo::onRecovery(const std_msgs::msg::UInt8MultiArray & msg)
 void ZlIo::onRlStatus(const robot_interfaces::msg::RlManagerStatus & msg)
 {
   std::lock_guard<std::mutex> lk(mtx_);
+  if (msg.active_model != active_model_) {
+    active_model_ = msg.active_model;
+    active_model_since_sec_ = nowSec();
+  }
   if (!kick_rl_active_) {
     return;
   }

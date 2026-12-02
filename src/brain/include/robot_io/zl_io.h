@@ -82,10 +82,17 @@ public:
   void requestDamp();
   void startVisualKick();
   void stopMotion();
+  // Plain model switch (model/switch_model intent, same source/priority as the kick hand-over).
+  // rl_manager's switch rules decide whether it is accepted; no RL/MIX mode change.
+  void requestModel(const std::string & model_name);
 
   // ---------------- 状态查询 ----------------
   uint8_t zlState() const;
   bool kickActive() const;
+  // rl_manager's active model (from rl_manager/status) and when it last changed (ROS time, s);
+  // empty / 0 before the first status message.
+  std::string activeModel() const;
+  double activeModelSinceSec() const;
 
   // IMU 姿态快照（供门位姿合成做基座倾角补偿）与里程计时间戳（判位姿新鲜度）。
   struct NavSnapshot
@@ -174,6 +181,8 @@ private:
   // ---- zl 反馈缓存 ----
   uint8_t zl_state_ = 0;
   bool zl_state_seen_ = false;
+  std::string active_model_;
+  double active_model_since_sec_ = 0.0;
   double head_yaw_rad_ = 0.0;
   double head_pitch_rad_ = 0.0;
   bool has_nav_ = false;

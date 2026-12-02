@@ -502,6 +502,7 @@ void Brain::tick()
     updateMemory();
     handleSpecialStates();
     handleCooperation();
+    updateRLAttacker();
 
     tree->tick();
 

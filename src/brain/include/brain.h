@@ -288,6 +288,25 @@ private:
 
     void handleCooperation();
 
+    // ------------------------------------------------------ RL attacker (rl_attacker.cpp) ------------------------------------------------------
+    // Hands the robot to an RL dribble model during open play and to an RL kick model near the
+    // opponent goal; the BT keeps running underneath (its velocity commands are ignored by those models).
+    void updateRLAttacker();
+    bool rlAttackerOpenPlay(std::string &why);
+    bool rlAttackerKickReady();
+    struct RLAttackerState {
+        bool loaded = false;
+        bool enabled = false;
+        std::string dribbleModel, walkModel, kickModel;
+        double kickGoalDist = 2.0, kickBallRange = 0.8, kickBallAngle = 0.6;
+        double kickTimeoutSec = 8.0, kickCooldownSec = 2.0, resendSec = 1.0, settleSec = 0.5, leaveSec = 0.3;
+        double kickoffBallMove = 0.5;
+        std::string mode = "walk";      // walk | dribble | kick | cooldown
+        std::string lastWhy;
+        double modeSince = 0.0, lastRequest = 0.0, notOkSince = -1.0;
+        bool kickSeen = false;
+    } rla;
+
     // ------------------------------------------------------ Vision Processing ------------------------------------------------------
 
     int markCntOnFieldLine(const string MarkType, const FieldLine line, const double margin = 0.2);

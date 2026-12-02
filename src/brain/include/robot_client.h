@@ -85,6 +85,12 @@ public:
      */
     int enterDamping();
 
+    /** RL attacker hand-over (see rl_attacker.cpp): request an rl_manager model by name. */
+    void switchModel(const std::string& model_name) { zl->requestModel(model_name); }
+    std::string activeModel() const { return zl->activeModel(); }
+    double activeModelSinceSec() const { return zl->activeModelSinceSec(); }
+    uint8_t zlState() const { return zl->zlState(); }
+
     double msecsToCollide(double vx, double vy, double vtheta, double maxTime = 10000);
 
     bool isStandingStill(double timeBuffer = 1000);
